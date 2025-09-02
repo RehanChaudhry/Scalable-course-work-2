@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    image: husnaintahir1/videoshare-backend:latest   # 👈 tag for Docker Hub
+    container_name: videoshare-backend
+    ports:
+      - '5000:5000'
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - MONGODB_URI=${MONGODB_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - AZURE_STORAGE_CONNECTION_STRING=${AZURE_STORAGE_CONNECTION_STRING}
+      - AZURE_STORAGE_CONTAINER_NAME=${AZURE_STORAGE_CONTAINER_NAME}
+    restart: unless-stopped
+    networks:
+      - videoshare-network
+
+  frontend:
+    build: ./frontend
+    image: husnaintahir1/videoshare-frontend:latest   # 👈 tag for Docker Hub
+    container_name: videoshare-frontend
+    ports:
+      - '80:80'
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - videoshare-network
+
+networks:
+  videoshare-network:
+    driver: bridge
